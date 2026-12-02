@@ -641,16 +641,53 @@ a.ct__c:hover{transform:translateY(-3px);border-color:var(--confianza);box-shado
   .card.is-tilt,.pl__c.is-tilt,.step.is-tilt{transition:transform .18s cubic-bezier(.23,1,.32,1),border-color .3s,box-shadow .3s;transform:perspective(900px) rotateX(var(--tx,0deg)) rotateY(var(--ty,0deg)) translateY(-4px)}
 }
 
+/* ---------- Cómo actúa: los números se "completan" en orden 1 → 2 → 3 al aparecer ---------- */
+.step__n{position:relative}
+.step__n::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:2px solid var(--alerta-vivo);opacity:0;pointer-events:none}
+.js .step.is-in .step__n{animation:stepFill .5s cubic-bezier(.23,1,.32,1) both;animation-delay:calc(var(--si,0)*.32s + .25s)}
+.js .step.is-in .step__n::after{animation:stepPing 1s cubic-bezier(.23,1,.32,1) both;animation-delay:calc(var(--si,0)*.32s + .25s)}
+.step:nth-child(2){--si:1}.step:nth-child(3){--si:2}
+@keyframes stepFill{0%{background:var(--noche);transform:scale(1)}40%{background:var(--alerta-btn);transform:scale(1.18)}100%{background:var(--noche);transform:scale(1)}}
+@keyframes stepPing{0%{opacity:.9;transform:scale(.7)}100%{opacity:0;transform:scale(1.7)}}
+
+/* ---------- Permisos: la fila bajo el cursor se marca con una barra ---------- */
+.plist div{position:relative;transition:background-color .2s ease}
+.plist div::before{content:"";position:absolute;left:-16px;top:18px;bottom:18px;width:3px;border-radius:3px;background:linear-gradient(var(--marina),var(--alerta-vivo));transform:scaleY(0);transition:transform .25s cubic-bezier(.23,1,.32,1)}
+@media (hover:hover) and (pointer:fine){.plist div:hover::before{transform:scaleY(1)}.plist div:hover dt{color:#fff}}
+
+/* ---------- Lo que ya funciona: los checks se dibujan uno tras otro ---------- */
+.js .col--now li .ico{stroke-dasharray:24;stroke-dashoffset:24;transition:stroke-dashoffset .45s cubic-bezier(.23,1,.32,1)}
+.js .col--now.is-in li .ico{stroke-dashoffset:0}
+.col--now li:nth-child(1) .ico{transition-delay:.15s}.col--now li:nth-child(2) .ico{transition-delay:.24s}.col--now li:nth-child(3) .ico{transition-delay:.33s}
+.col--now li:nth-child(4) .ico{transition-delay:.42s}.col--now li:nth-child(5) .ico{transition-delay:.51s}.col--now li:nth-child(6) .ico{transition-delay:.6s}
+.col--now li:nth-child(n+7) .ico{transition-delay:.69s}
+
+/* ---------- Planes: un hilo de luz recorre el borde del plan destacado ---------- */
+.pl__c--hot::after{content:"";position:absolute;inset:-1.5px;border-radius:inherit;padding:1.5px;pointer-events:none;background:conic-gradient(from var(--ang),transparent 0 62%,rgba(131,191,200,.9) 78%,#E4485F 88%,transparent 96%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:spin 6s linear infinite}
+
+/* ---------- Descarga: el ícono de la app como pieza 3D con canto ---------- */
+@property --iy{syntax:"<angle>";inherits:false;initial-value:0deg}
+.cta__logo{perspective:700px}
+.ic3d{position:relative;z-index:1;display:block;width:104px;height:104px;transform-style:preserve-3d;transform:rotateX(10deg) rotateY(var(--iy));animation:icSway 7s ease-in-out infinite}
+.ic3d img{position:relative;display:block;animation:none}
+.ic3d b{position:absolute;inset:3px;border-radius:24px;background:linear-gradient(120deg,#9fb2cc,#e8eef8 40%,#6f83a3);transform:translateZ(calc(var(--k)*-1.1px))}
+.ic3d b:first-child{background:#1b2a44;box-shadow:0 30px 40px -18px rgba(0,0,0,.7)}
+@keyframes icSway{0%,100%{--iy:-26deg;translate:0 0}50%{--iy:26deg;translate:0 -8px}}
+
 /* Escena 3D del arrebato: aparece con un fundido encima de la versión 2D, que queda de respaldo */
 .story__gl{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity .7s ease}
 .story__pin.is-3d .story__gl{opacity:1}
 .story__pin.is-3d .story__scene{visibility:hidden;transition:visibility 0s .7s}
 .story__red{position:absolute;inset:0;z-index:1;pointer-events:none;opacity:0;background:radial-gradient(120% 90% at 50% 70%,rgba(228,72,95,0) 35%,rgba(228,72,95,.55) 100%)}
 .story__pin.is-3d .cap h2{text-shadow:0 2px 24px rgba(2,10,22,.85),0 0 2px rgba(2,10,22,.6)}
-.story__pin::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(180deg,rgba(2,10,22,.55) 0%,rgba(2,10,22,0) 34%),radial-gradient(130% 100% at 50% 50%,transparent 60%,rgba(2,8,18,.5) 100%)}
+@media (max-width:700px){.story__pin.is-3d::after{background:linear-gradient(180deg,rgba(2,10,22,.82) 0%,rgba(2,10,22,.5) 26%,rgba(2,10,22,0) 42%),radial-gradient(130% 100% at 50% 50%,transparent 60%,rgba(2,8,18,.5) 100%)}}
+.story__pin::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(180deg,rgba(2,10,22,.72) 0%,rgba(2,10,22,.3) 30%,rgba(2,10,22,0) 46%),radial-gradient(60% 45% at 18% 22%,rgba(2,10,22,.45),rgba(2,10,22,0) 100%),radial-gradient(130% 100% at 50% 50%,transparent 60%,rgba(2,8,18,.5) 100%)}
 @keyframes float3d{0%,100%{--ry:-6deg;--rx:3deg;translate:0 0}50%{--ry:22deg;--rx:-4deg;translate:0 -8px}}
 
 @media (prefers-reduced-motion:reduce){
+  .js .step.is-in .step__n,.js .step.is-in .step__n::after,.pl__c--hot::after{animation:none}
+  .js .col--now li .ico{stroke-dashoffset:0;transition:none}
+  .ic3d{animation:none;--iy:-18deg}
   .btn:active,.burger:active{transform:none}
   .menu.is-open .menu__inner,.menu.is-open .menu__group,.menu.is-open .menu__actions,.tilt{animation:none}
 }
@@ -2160,6 +2197,20 @@ a.ct__c:hover{transform:translateY(-3px);border-color:var(--confianza);box-shado
     }, {threshold:0, rootMargin:"0px 0px -40px 0px"});
     targets.concat(splits).forEach(function(e){ io.observe(e) });
     var gs = $("#gests"); if (gs) io.observe(gs);
+    /* respaldo: con un scroll muy rápido un elemento puede pasar de largo sin llegar a cruzarse con la
+       pantalla; cada poco revisamos los pendientes y mostramos los que ya quedaron arriba */
+    var pending = targets.concat(splits), sweepT = 0;
+    window.addEventListener("scroll", function(){
+      if (sweepT || !pending.length) return;
+      sweepT = setTimeout(function(){
+        sweepT = 0;
+        pending = pending.filter(function(e){
+          if (e.classList.contains("is-in")) return false;
+          if (e.getBoundingClientRect().bottom < 0){ show(e); io.unobserve(e); return false }
+          return true;
+        });
+      }, 120);
+    }, {passive:true});
   } else { targets.concat(splits).forEach(show); fill() }
 
   /* ---------- Foco de luz en tarjetas e inclinación 3D hacia el cursor ---------- */
@@ -2185,6 +2236,15 @@ a.ct__c:hover{transform:translateY(-3px);border-color:var(--confianza);box-shado
     for (var k = 1; k <= 12; k++){ var l = document.createElement("i"); l.style.setProperty("--k", k); if (k > 2 && k < 10) l.className = "b"; b.appendChild(l) }
     p.insertBefore(b, p.firstChild);
   });
+
+  /* ---------- Ícono 3D de la descarga: capas detrás del logo forman el canto ---------- */
+  var logo = $(".cta__logo img");
+  if (logo && !logo.closest(".ic3d")){
+    var ic = document.createElement("span"); ic.className = "ic3d";
+    logo.parentNode.insertBefore(ic, logo);
+    for (var q = 10; q >= 1; q--){ var lb = document.createElement("b"); lb.style.setProperty("--k", q); ic.appendChild(lb) }
+    ic.appendChild(logo);
+  }
 
   /* ---------- Teléfono del hero: inclinación 3D con el cursor ---------- */
   var ph = $("#phone"), tilt = null;
@@ -2436,9 +2496,6 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
     }), true);
     roadT.repeat.set(XW/8, 1);
     var road = mesh(new T.PlaneGeometry(XW, 12), std(0xffffff, .46, .12, {map:roadT}), XC, -.3, 7.55); road.rotation.x = -PI/2; road.receiveShadow = true;
-    /* charcos que reflejan las luces */
-    var puddleM = std(0x18233a, .08, 0, {transparent:true, opacity:.75});
-    [[2, 2.6, 1.6, .7], [7.6, 4.4, 2.2, .9], [13, 3.1, 1.4, .6], [-3, 5.2, 2, .8]].forEach(function(q){ var pd = mesh(new T.CircleGeometry(1, 28), puddleM, q[0], -.295, q[1]); pd.rotation.x = -PI/2; pd.scale.set(q[2], q[3], 1) });
 
     /* ---------- Edificios con ventanas encendidas, tiendas y letreros ---------- */
     function facade(lit){
@@ -2783,7 +2840,7 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
 
       /* cámara */
       var k = camKey(p), aspect = cw/ch, tanH = Math.tan(camera.fov*PI/360);
-      var D = Math.min(19, (d.vbW*S*.5)/(tanH*aspect)) * k[1] * (aspect < 1 ? 1.05 : 1.32);
+      var D = Math.min(22, (d.vbW*S*.5)/(tanH*aspect)) * k[1] * (aspect < 1 ? 1.42 : 1.32);
       var ty = (G - d.vbH*.5)*S + (aspect < 1 ? -.25 : .35);
       smx += (mx - smx)*.05; smy += (my - smy)*.05;
       var yaw = k[0] + smx*.14, cx = d.camX*S;

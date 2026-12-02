@@ -630,6 +630,17 @@ a.ct__c:hover{transform:translateY(-3px);border-color:var(--confianza);box-shado
 @media (hover:none) and (prefers-reduced-motion:no-preference){
   .tilt{animation:float3d 9s ease-in-out infinite}
 }
+/* Sombra de piso bajo los celulares 3D (en táctil respira con la flotación) */
+.stage__phone::after,.lock__phone::after{content:"";justify-self:center;width:calc(var(--pw)*.78);height:calc(var(--pw)*.12);margin-top:calc(var(--pw)*.06);border-radius:50%;background:radial-gradient(closest-side,rgba(0,6,16,.75),rgba(0,6,16,0));filter:blur(4px);pointer-events:none}
+.stage__phone::after{grid-row:2;grid-column:1}
+@media (hover:none) and (prefers-reduced-motion:no-preference){.stage__phone::after{animation:floorShadow 9s ease-in-out infinite}}
+@keyframes floorShadow{50%{transform:scale(.86);opacity:.7}}
+
+/* Tarjetas que se inclinan hacia el cursor (solo con mouse) */
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+  .card.is-tilt,.pl__c.is-tilt,.step.is-tilt{transition:transform .18s cubic-bezier(.23,1,.32,1),border-color .3s,box-shadow .3s;transform:perspective(900px) rotateX(var(--tx,0deg)) rotateY(var(--ty,0deg)) translateY(-4px)}
+}
+
 /* Escena 3D del arrebato: aparece con un fundido encima de la versión 2D, que queda de respaldo */
 .story__gl{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity .7s ease}
 .story__pin.is-3d .story__gl{opacity:1}
@@ -2151,12 +2162,21 @@ a.ct__c:hover{transform:translateY(-3px);border-color:var(--confianza);box-shado
     var gs = $("#gests"); if (gs) io.observe(gs);
   } else { targets.concat(splits).forEach(show); fill() }
 
-  /* ---------- Foco de luz en tarjetas ---------- */
+  /* ---------- Foco de luz en tarjetas e inclinación 3D hacia el cursor ---------- */
+  var tilted = null;
+  function untilt(){ if (tilted){ tilted.classList.remove("is-tilt"); tilted.style.removeProperty("--tx"); tilted.style.removeProperty("--ty"); tilted = null } }
   if (fine) document.addEventListener("pointermove", function(e){
-    var c = e.target.closest && e.target.closest(".card,.step,.gest"); if (!c) return;
+    var c = e.target.closest && e.target.closest(".card,.step,.gest,.pl__c");
+    if (c !== tilted) untilt();
+    if (!c) return;
     var r = c.getBoundingClientRect();
     c.style.setProperty("--mx", (e.clientX - r.left) + "px"); c.style.setProperty("--my", (e.clientY - r.top) + "px");
+    if (reduce || c.classList.contains("gest") || c.classList.contains("rv")) return;
+    var x = (e.clientX - r.left)/r.width - .5, y = (e.clientY - r.top)/r.height - .5, k = r.width > 600 ? 3 : 6;
+    c.style.setProperty("--ty", (x*k).toFixed(2) + "deg"); c.style.setProperty("--tx", (-y*k).toFixed(2) + "deg");
+    c.classList.add("is-tilt"); tilted = c;
   }, {passive:true});
+  if (fine) document.addEventListener("pointerleave", untilt);
 
   /* ---------- Celulares 3D: capas apiladas en Z forman el canto de titanio ---------- */
   $$(".phone").forEach(function(p){

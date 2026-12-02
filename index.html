@@ -440,14 +440,16 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 .sec--dark .h2.split .w>i,.sec--mid .h2.split .w>i{background:linear-gradient(180deg,#fff 15%,#9CC3F5 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
 .w{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.14em;margin-bottom:-.14em}
 .w>i{display:inline-block;font-style:normal}
-.js .h2.split .w>i{transform:translateY(112%) rotate(4deg);transition:transform .9s cubic-bezier(.2,.8,.2,1)}
+/* Entradas cortas y con ease-out fuerte: casi todo el movimiento ocurre en los primeros 150 ms,
+   así el título ya se lee completo antes de llegar a media pantalla. */
+.js .h2.split .w>i{transform:translateY(104%);transition:transform .6s cubic-bezier(.23,1,.32,1)}
 .js .h2.split.is-in .w>i{transform:none}
 
 /* Aparición al hacer scroll */
-.js .rv{opacity:0;transform:translateY(38px) scale(.97);transition:opacity .8s cubic-bezier(.2,.8,.2,1),transform .8s cubic-bezier(.2,.8,.2,1);transition-delay:var(--d,0ms)}
+.js .rv{opacity:0;transform:translateY(22px) scale(.985);transition:opacity .45s cubic-bezier(.23,1,.32,1),transform .6s cubic-bezier(.23,1,.32,1);transition-delay:var(--d,0ms)}
 .js .rv.is-in{opacity:1;transform:none}
-.js .rv--l{transform:translateX(-46px)}
-.js .rv--r{transform:translateX(46px)}
+.js .rv--l{transform:translateX(-28px)}
+.js .rv--r{transform:translateX(28px)}
 
 /* Tarjetas con foco de luz que sigue al cursor */
 .card::before,.step::before,.gest::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .3s;background:radial-gradient(420px circle at var(--mx,50%) var(--my,50%),rgba(131,191,200,.2),transparent 60%)}
@@ -498,8 +500,11 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 .story__pin{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
 .story__scene{position:absolute;inset:0;width:100%;height:100%;display:block}
 .story__cap{position:absolute;left:var(--gutter);top:92px;right:var(--gutter);z-index:3;pointer-events:none;min-height:190px}
-.cap{position:absolute;left:0;top:0;max-width:min(560px,100%);opacity:0;transform:translateY(24px);transition:opacity .5s,transform .6s cubic-bezier(.2,.8,.2,1)}
-.cap.on{opacity:1;transform:none}
+/* Relevo en dos tiempos: el texto que sale se va rápido (160 ms) y recién entonces entra el nuevo,
+   así nunca hay dos títulos encimados. Los que ya pasaron salen hacia arriba, los que vienen, desde abajo. */
+.cap{position:absolute;left:0;top:0;max-width:min(560px,100%);opacity:0;visibility:hidden;transform:translateY(18px);transition:opacity .16s ease-in,transform .16s ease-in,visibility 0s linear .16s}
+.cap.past{transform:translateY(-14px)}
+.cap.on{opacity:1;visibility:visible;transform:none;transition:opacity .32s cubic-bezier(.23,1,.32,1) .17s,transform .5s cubic-bezier(.23,1,.32,1) .17s,visibility 0s linear .17s}
 .cap h2{font-family:var(--f-display);font-weight:800;font-stretch:80%;font-size:clamp(2.2rem,1rem + 4.6vw,4.4rem);line-height:.95;letter-spacing:-.025em;color:#fff;text-shadow:0 4px 40px rgba(4,22,44,.6)}
 .cap p{margin-top:14px;font-size:clamp(.98rem,.9rem + .3vw,1.15rem);color:rgba(218,234,255,.86);max-width:30em;text-shadow:0 2px 20px rgba(4,22,44,.8)}
 .cap--red h2{color:#FF8D9D}
@@ -522,6 +527,7 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 @media (prefers-reduced-motion:reduce){
   .btn--primary::after,.pill::before,.h1 .g,.sec--light::before,.sec--light::after,.cta__logo i,.cta__logo img,.story__hint i{animation:none!important}
   .js .rv,.js .h2.split .w>i{opacity:1;transform:none}
+  .cap,.cap.past,.cap.on{transform:none;transition:none}
 }
 
 /* Evita desbordes horizontales por las apariciones laterales */
@@ -1803,7 +1809,7 @@ a.ct__c:hover{transform:translateY(-3px);border-color:var(--confianza);box-shado
     var idx = 0; for (var i = 0; i < CAP_AT.length; i++) if (p >= CAP_AT[i]) idx = i;
     if (idx !== capNow){
       capNow = idx;
-      caps.forEach(function(c, k){ c.classList.toggle("on", k === idx) });
+      caps.forEach(function(c, k){ c.classList.toggle("on", k === idx); c.classList.toggle("past", k < idx) });
       dots.forEach(function(d, k){ d.classList.toggle("on", k === idx) });
     }
     hint && (hint.style.opacity = p < .03 ? 1 : 0);
@@ -2019,7 +2025,7 @@ a.ct__c:hover{transform:translateY(-3px);border-color:var(--confianza);box-shado
     h.classList.add("split");
     txt.split(/\s+/).forEach(function(w, i){
       var o = document.createElement("span"); o.className = "w"; o.setAttribute("aria-hidden", "true");
-      var n = document.createElement("i"); n.textContent = w; n.style.transitionDelay = (i*70) + "ms";
+      var n = document.createElement("i"); n.textContent = w; n.style.transitionDelay = (Math.min(i, 6)*40) + "ms";
       o.appendChild(n); h.appendChild(o); h.appendChild(document.createTextNode(" "));
     });
   });
@@ -2034,12 +2040,10 @@ a.ct__c:hover{transform:translateY(-3px);border-color:var(--confianza);box-shado
   ];
   var targets = [];
   groups.forEach(function(g){
-    var prev = null, k = 0;
     $$(g[0]).forEach(function(e){
       if (e.classList.contains("rv")) return;
-      var par = e.parentNode; if (par !== prev){ prev = par; k = 0 }
       e.classList.add("rv"); if (g[2]) e.classList.add(g[2]);
-      e.style.setProperty("--d", (g[1] ? Math.min(k, 5)*90 : 0) + "ms"); k++;
+      if (g[1]) e.setAttribute("data-st", "");
       targets.push(e);
     });
   });
@@ -2049,13 +2053,25 @@ a.ct__c:hover{transform:translateY(-3px);border-color:var(--confianza);box-shado
   function fill(){ if (window.__sgFill && !window.__sgFilled){ window.__sgFilled = true; window.__sgFill() } }
   function show(e){
     e.classList.add("is-in");
-    if (e.classList.contains("rv")) setTimeout(function(){ e.classList.remove("rv", "rv--l", "rv--r"); e.style.removeProperty("--d") }, 1700);
+    if (e.classList.contains("rv")) setTimeout(function(){ e.classList.remove("rv", "rv--l", "rv--r"); e.style.removeProperty("--d") }, 1100);
     if (e.id === "gests" || e.classList.contains("gest")) fill();
   }
   if ("IntersectionObserver" in window){
+    /* Se dispara apenas el borde superior asoma (threshold 0): antes esperaba a ver el 14 % del
+       elemento, y en bloques altos eso dejaba cientos de píxeles de fondo vacío.
+       Lo que ya quedó arriba de la pantalla (p. ej. al saltar con el menú) se muestra sin esperar.
+       El escalonado (60 ms) solo se aplica a las tarjetas que entran juntas en el mismo instante:
+       en móvil, con una sola columna, cada tarjeta entra sola y aparece sin retraso. */
     var io = new IntersectionObserver(function(es){
-      es.forEach(function(en){ if (en.isIntersecting){ show(en.target); io.unobserve(en.target) } });
-    }, {threshold:.14, rootMargin:"0px 0px -6% 0px"});
+      var k = 0;
+      es.forEach(function(en){
+        var e = en.target;
+        if (en.isIntersecting || en.boundingClientRect.bottom < 0){
+          if (en.isIntersecting && e.hasAttribute("data-st")) e.style.setProperty("--d", Math.min(k++, 4)*60 + "ms");
+          show(e); io.unobserve(e);
+        }
+      });
+    }, {threshold:0, rootMargin:"0px 0px -40px 0px"});
     targets.concat(splits).forEach(function(e){ io.observe(e) });
     var gs = $("#gests"); if (gs) io.observe(gs);
   } else { targets.concat(splits).forEach(show); fill() }
